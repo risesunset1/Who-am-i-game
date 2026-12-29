@@ -14,7 +14,21 @@ button:focus-visible{outline:5px solid #17405c}
 .c{position:fixed;top:-30px;font-size:2rem;pointer-events:none;animation:f 2.2s linear forwards}@keyframes f{to{transform:translateY(105vh) rotate(360deg)}}
 @media(prefers-reduced-motion:reduce){.c{display:none}.card.no{animation:none}}
 @media(max-height:900px){.card svg{max-height:30vh}h2{font-size:1.5rem;margin:2px}.hints{font-size:1.5rem}button{padding:6px 24px;font-size:1.3rem}#msg{margin:6px 0 0;font-size:1.35rem;min-height:1.6em}}
-</style><link rel="icon" href="data:,"></head><body><main id="app" aria-live="polite"></main>
+body{background:var(--sky,#cdeefd);transition:background .6s;--g:#8fd48a}
+body[data-r="0"]{--sky:#d5f3dc;--g:#63bd6b}body[data-r="1"]{--sky:#fff0c2;--g:#e8b477}body[data-r="2"]{--sky:#cfe6ff;--g:#9fb4c8}body[data-r="3"]{--sky:#e9e0ff;--g:#8fd48a}
+body[data-r="1"]{background-image:radial-gradient(#fff 14%,transparent 15%);background-size:46px 46px}
+main{position:relative;z-index:1}
+#bg{position:fixed;inset:0;pointer-events:none;overflow:hidden}#bg svg{position:absolute;width:clamp(60px,14vw,170px)}
+#bg .ground{left:0;bottom:0;width:100%;height:16vh}
+#bg .a{left:1%;top:9%}#bg .b{right:1%;top:12%;animation:bob 4s ease-in-out infinite}#bg .d{left:2%;bottom:6vh}#bg .e{right:2%;bottom:6vh}
+@media(max-width:700px){#bg .a,#bg .b{width:52px;top:1%}#bg .d,#bg .e{width:58px;bottom:0;opacity:.8}}
+.guide{display:flex;align-items:center;gap:8px}.guide>svg{width:clamp(78px,17vw,135px);flex:none;animation:bob 3s ease-in-out infinite}
+.guide .hints{flex:1;border:5px solid #ffc94d;position:relative}
+h2{background:#fff;display:inline-block;border-radius:30px;padding:2px 22px;border:4px dashed #ffb74d}
+.card{border-radius:38px;transition:transform .2s}.card:not(:disabled):hover{transform:scale(1.04) rotate(-1deg)}.card:nth-child(1){background:#fff6d9}.card:nth-child(2){background:#e4f4ff}.card.ok{background:#dcf5e3;animation:pop .6s}
+.enter{animation:pop .45s}@keyframes pop{0%{transform:scale(.9);opacity:.3}70%{transform:scale(1.03)}}@keyframes bob{50%{transform:translateY(-9px)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style><link rel="icon" href="data:,"></head><body><div id="bg" aria-hidden="true"></div><main id="app" aria-live="polite"></main>
 <script>
 const S=b=>`<svg viewBox="0 0 100 100" stroke="#17405c" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">${b}</svg>`;
 const C=(x,y,r,f)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${f}"/>`, R=(x,y,w,h,f,r=3)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${f}"/>`, P=(d,f="none")=>`<path d="${d}" fill="${f}"/>`;
@@ -43,24 +57,35 @@ const all=rounds.flatMap(([name,l],r)=>l.map((q,i)=>({name,r,id:q[0],label:q[1],
 const app=document.getElementById("app");let n=0,h=1,done=false,pair=[];
 const voice=()=>window.speechSynthesis&&speechSynthesis.getVoices().find(v=>v.lang.startsWith("ar"));
 const hush=()=>window.speechSynthesis&&speechSynthesis.cancel();
+if(window.speechSynthesis)speechSynthesis.getVoices();
+let ac;function tone(notes){const A=window.AudioContext||window.webkitAudioContext;if(!A)return;ac=ac||new A();ac.resume();notes.forEach((f,i)=>{const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+i*.15;o.frequency.value=f;g.gain.setValueAtTime(.25,t);g.gain.exponentialRampToValueAtTime(.001,t+.3);o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+.3)})}
 function btn(t,f,id){const b=document.createElement("button");b.textContent=t;b.onclick=f;if(id)b.id=id;return b}
-function home(){hush();app.innerHTML=`<h1>من أنا؟</h1><h2>تحدّي المستكشف الصغير</h2><div class="choices">${art.lion}${art.school}</div>`;app.append(btn("ابدأ اللعب",()=>{n=0;load()},"start"))}
+const sun=S(P("M50 3V16M50 84V97M3 50H16M84 50H97M17 17L26 26M74 74L83 83M83 17L74 26M26 74L17 83")+C(50,50,27,"#ffd447")+eyes(45)+P("M40 58Q50 68 60 58"));
+const balloon=S(P("M50 66Q42 80 52 96")+`<ellipse cx="50" cy="36" rx="24" ry="30" fill="#ff8fa3"/>`+P("M40 24Q44 14 52 14"));
+const tree=S(R(44,55,12,40,"#a8713f")+C(32,42,22,"#4fae62")+C(68,42,22,"#4fae62")+C(50,28,25,"#66c477")+C(40,38,4,"#e5484d")+C(62,30,4,"#e5484d"));
+const flower=S(P("M50 55V95M50 80Q68 68 74 76Q62 88 50 80","#56b879")+[[50,20],[68,34],[61,54],[39,54],[32,34]].map(p=>C(...p,14,"#ff9ec4")).join("")+C(50,38,11,"#ffd447"));
+const house=S(R(20,48,60,46,"#ffd27a")+P("M12 50L50 16L88 50Z","#e9785b")+R(40,66,20,28,"#8a5a3b"));
+const gift=S(R(18,44,64,48,"#8fd3f4")+R(12,32,76,16,"#5bb8e8")+R(43,32,14,60,"#ffd447")+P("M50 32Q22 4 30 26ZM50 32Q78 4 70 26Z","#ffd447"));
+const hero=S(R(24,62,52,34,"#f2a93b",14)+R(33,64,34,32,"#5bb87a",8)+C(50,46,23,"#f4c69a")+eyes(46)+P("M40 56Q50 66 60 56")+P("M25 32Q28 6 50 7T75 32Z","#d9b46a")+R(14,28,72,9,"#c99c4f",4)+R(29,22,42,7,"#e9785b")+C(50,77,10,"#cdeeff")+P("M57 84L70 94"));
+function scene(r){document.body.dataset.r=r;const d=[[tree,sun,flower,tree],[gift,balloon,gift,flower],[house,sun,tree,house],[flower,balloon,tree,gift],[tree,sun,flower,balloon]][r];
+document.getElementById("bg").innerHTML=`<svg class="ground" viewBox="0 0 100 20" preserveAspectRatio="none"><path d="M0 9Q25 0 50 8T100 6V20H0Z" style="fill:var(--g)"/></svg>`+d.map((x,i)=>x.replace("<svg",`<svg class="${"abde"[i]}"`)).join("")}
+function home(){scene(4);hush();app.innerHTML=`<h1>من أنا؟</h1><h2>تحدّي المستكشف الصغير</h2><div class="choices enter">${hero}${art.lion}</div>`;app.append(btn("ابدأ اللعب",()=>{n=0;load()},"start"))}
 function load(){hush();h=1;done=false;const q=all[n];pair=[[q.id,q.label],[q.other[0],q.other[1]]];if(Math.random()<.5)pair.reverse();draw()}
 function stars(k){return `<div class="stars" role="img" aria-label="أنهيت ${k} من 12"><b>${"★".repeat(k)}</b>${"★".repeat(12-k)}</div>`}
-function draw(){const q=all[n];
-app.innerHTML=`${stars(n)}<h2>الجولة ${q.r+1} من 4: ${q.name}</h2><div>اللغز ${n%3+1} من 3</div><div class="hints" id="hints"></div><div id="tools"></div><div class="choices"></div><p id="msg" role="status"></p><div id="nav"></div>`;
+function draw(){const q=all[n];scene(q.r);
+app.innerHTML=`${stars(n)}<h2>الجولة ${q.r+1} من 4: ${q.name}</h2><div>اللغز ${n%3+1} من 3</div><div class="guide enter">${hero}<div class="hints" id="hints"></div></div><div id="tools"></div><div class="choices enter"></div><p id="msg" role="status"></p><div id="nav"></div>`;
 const tools=app.querySelector("#tools");tools.append(btn("تلميح آخر",more,"more"));
-if(voice())tools.append(btn("🔊 اسمع",()=>{hush();const u=new SpeechSynthesisUtterance(q.hints[h-1]);u.voice=voice();u.lang=u.voice.lang;u.rate=.8;speechSynthesis.speak(u)}));
+if(window.speechSynthesis)tools.append(btn("🔊 اسمع",()=>{hush();const u=new SpeechSynthesisUtterance(q.hints[h-1]);const v=voice();if(v)u.voice=v;u.lang=v?v.lang:"ar-SA";u.rate=.8;speechSynthesis.speak(u)}));
 pair.forEach(([id,label],i)=>{const b=btn("",()=>pick(b,id,label),"c"+i);b.className="card";b.dataset.id=id;b.setAttribute("aria-label","الصورة "+(i+1));b.innerHTML=art[id]+"<span></span>";app.querySelector(".choices").append(b)});
 hints();app.querySelector("#nav").append(btn("الرئيسية",home,"home"))}
 function hints(){app.querySelector("#hints").innerHTML=all[n].hints.slice(0,h).map(t=>`<p>${t}</p>`).join("");app.querySelector("#more").hidden=h==3||done}
 function more(){if(h<3){h++;hints()}}
 function pick(b,id,label){if(done)return;const msg=app.querySelector("#msg"),q=all[n];
-if(id!==q.id){msg.textContent="محاولة جيدة! اقرأ التلميح وجرّب مرة أخرى 💪";b.classList.remove("no");void b.offsetWidth;b.classList.add("no");more();return}
-done=true;hints();b.classList.add("ok");b.lastChild.textContent=label;b.setAttribute("aria-label",label);app.querySelectorAll(".card").forEach(c=>{if(c!==b){c.disabled=true;c.style.opacity=.35}});
+if(id!==q.id){tone([392,330]);msg.textContent="محاولة جيدة! اقرأ التلميح وجرّب مرة أخرى 💪";b.classList.remove("no");void b.offsetWidth;b.classList.add("no");more();return}
+tone([523,659,784,1047]);done=true;hints();b.classList.add("ok");b.lastChild.textContent=label;b.setAttribute("aria-label",label);app.querySelectorAll(".card").forEach(c=>{if(c!==b){c.disabled=true;c.style.opacity=.35}});
 msg.textContent=["رائع! إجابة صحيحة 🌟","ممتاز يا بطل! 👏","أحسنت! 🎉"][n%3];app.querySelector(".stars").outerHTML=stars(n+1);party();
 const nx=btn(n==11?"شاهد النتيجة":"اللغز التالي",()=>{n++;n<12?load():end()},"next");app.querySelector("#nav").prepend(nx);nx.scrollIntoView({block:"nearest"})}
 function party(){for(let i=0;i<18;i++){const s=document.createElement("i");s.className="c";s.textContent=["⭐","🎈","✨"][i%3];s.style.left=Math.random()*95+"vw";s.style.animationDelay=Math.random()*.5+"s";document.body.append(s);setTimeout(()=>s.remove(),2900)}}
-function end(){hush();app.innerHTML=`${stars(12)}<h1>أحسنت يا مستكشف!</h1><h2>حللت كل الألغاز 🏆</h2><div class="choices">${art.lion}${art.fish}</div>`;app.append(btn("العب من جديد",()=>{n=0;load()},"again"),btn("الرئيسية",home,"home"));party()}
+function end(){hush();scene(4);app.innerHTML=`${stars(12)}<h1>أحسنت يا مستكشف!</h1><h2>حللت كل الألغاز 🏆</h2><div class="choices enter">${hero}${art.lion}</div>`;app.append(btn("العب من جديد",()=>{n=0;load()},"again"),btn("الرئيسية",home,"home"));party()}
 home();
 </script></body></html>
