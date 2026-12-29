@@ -1,0 +1,66 @@
+<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>من أنا؟ تحدّي المستكشف الصغير</title>
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:#dff1fb;color:#17405c;font-family:"Noto Naskh Arabic","Segoe UI",Tahoma,Arial,sans-serif;text-align:center;display:flex;justify-content:center;padding:14px}
+main{width:100%;max-width:820px;margin:auto}h1{font-size:clamp(2.2rem,8vw,4rem);margin:8px}h2{font-size:clamp(1.5rem,5vw,2.2rem);margin:6px}
+button{font:inherit;font-weight:700;color:inherit;cursor:pointer;border:0;border-radius:22px;padding:10px 30px;font-size:1.5rem;background:#ffd75e;box-shadow:0 5px 0 #d9a921;margin:8px}
+button:focus-visible{outline:5px solid #17405c}
+.stars{font-size:clamp(1.2rem,5vw,2rem);color:#aac7d8;direction:rtl}.stars b{color:#f0ac00}
+.hints{background:#fff;border-radius:24px;padding:10px;font-size:clamp(1.5rem,5vw,2.1rem);font-weight:700;min-height:5.2em;display:flex;flex-direction:column;justify-content:center}.hints p{margin:4px}.hints p:not(:last-child){opacity:.6;font-size:.75em}
+.choices{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px}
+.card{margin:0;background:#fff;box-shadow:0 6px 0 #9fcbe2;border:6px solid #fff;padding:6px;min-width:0}.card svg{width:100%;max-height:38vh;display:block}.card span{display:block;min-height:1.7em}
+.card.ok{border-color:#56b879;background:#dcf5e3}.card.no{animation:sh .4s;opacity:.45}.card:disabled{cursor:default;color:inherit}
+@keyframes sh{25%{transform:translateX(9px)}75%{transform:translateX(-9px)}}
+#msg{font-size:1.6rem;font-weight:700;min-height:2.2em;margin:14px 0 0}
+.c{position:fixed;top:-30px;font-size:2rem;pointer-events:none;animation:f 2.2s linear forwards}@keyframes f{to{transform:translateY(105vh) rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.c{display:none}.card.no{animation:none}}
+@media(max-height:900px){.card svg{max-height:30vh}h2{font-size:1.5rem;margin:2px}.hints{font-size:1.5rem}button{padding:6px 24px;font-size:1.3rem}#msg{margin:6px 0 0;font-size:1.35rem;min-height:1.6em}}
+</style><link rel="icon" href="data:,"></head><body><main id="app" aria-live="polite"></main>
+<script>
+const S=b=>`<svg viewBox="0 0 100 100" stroke="#17405c" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">${b}</svg>`;
+const C=(x,y,r,f)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${f}"/>`, R=(x,y,w,h,f,r=3)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${f}"/>`, P=(d,f="none")=>`<path d="${d}" fill="${f}"/>`;
+const eyes=y=>C(41,y,2.5,"#17405c")+C(59,y,2.5,"#17405c");
+const person=(body,extra)=>S(P("M20 96Q22 62 50 62T80 96Z",body)+C(50,42,21,"#f4c69a")+eyes(42)+P("M42 51Q50 58 58 51")+extra);
+const art={
+lion:S([0,30,60,90,120,150,180,210,240,270,300,330].map(a=>C(50+30*Math.cos(a*Math.PI/180),50+30*Math.sin(a*Math.PI/180),13,"#d9822b")).join("")+C(32,27,8,"#f7c04a")+C(68,27,8,"#f7c04a")+C(50,52,28,"#f7c04a")+eyes(45)+P("M44 55H56L50 61Z","#7a4320")+P("M50 61Q45 71 39 64M50 61Q55 71 61 64")),
+elephant:S(C(23,43,21,"#9db4c8")+C(77,43,21,"#9db4c8")+C(50,42,27,"#b7c9d9")+P("M41 56Q42 90 62 91Q76 90 72 77Q66 84 58 80Q55 74 60 56Z","#b7c9d9")+eyes(39)+P("M37 60Q31 70 24 68M64 60Q69 70 77 68")),
+fish:S(P("M68 50L94 28V72Z","#f28c38")+`<ellipse cx="44" cy="50" rx="34" ry="25" fill="#ffad4d"/>`+P("M40 27Q52 8 62 33Z","#f28c38")+C(28,43,6,"#fff")+C(27,43,3,"#17405c")+P("M12 57Q20 62 26 57M46 37Q56 50 46 63M58 40Q66 50 58 60")+C(10,22,4,"#cdeeff")+C(19,12,3,"#cdeeff")),
+brush:S(`<g transform="rotate(-35 50 50)">`+R(5,48,90,12,"#4aa8d8",6)+R(62,29,30,19,"#fff")+P("M68 29V48M74 29V48M80 29V48M86 29V48")+P("M61 29Q66 17 74 24Q82 15 93 29Z","#8fe0c0")+`</g>`),
+spoon:S(`<g transform="rotate(35 50 50)">`+R(45,42,10,54,"#c7d3dc",5)+`<ellipse cx="50" cy="27" rx="18" ry="24" fill="#c7d3dc"/><ellipse cx="50" cy="28" rx="11" ry="16" fill="#eef4f8"/></g>`),
+key:S(R(44,43,48,13,"#f7c331")+R(72,54,8,15,"#f7c331")+R(84,54,8,11,"#f7c331")+C(28,50,22,"#f7c331")+C(28,50,9,"#fff")),
+doctor:person("#fff",P("M29 36Q28 14 50 17T71 36Q55 24 29 36Z","#5a3a28")+P("M39 66Q38 86 52 84T62 68")+C(63,70,6,"#aab8c2")+R(27,78,14,5,"#e5484d",0)+R(31.5,73.5,5,14,"#e5484d",0)),
+teacher:person("#8d7ad1",R(2,5,36,30,"#3f8f6b")+P("M8 14H30M8 24H24","none").replace('fill','stroke="#fff" fill')+P("M29 36Q28 14 50 17T71 36Q55 24 29 36Z","#3b2a20")+C(41,42,7,"none")+C(59,42,7,"none")+P("M48 42H52M78 80L94 38")),
+fire:person("#d94b3d",P("M24 33Q27 6 50 8T76 33Z","#e5484d")+R(19,30,62,8,"#c9382f")+C(50,21,7,"#ffd75e")+P("M27 80H73","none").replace('fill','stroke="#ffd75e" stroke-width="6" fill')),
+school:S(R(10,42,80,52,"#ffd27a")+P("M6 43L50 14L94 43Z","#e9785b")+P("M50 14V2")+P("M50 2H66L60 7L66 11H50Z","#56b879")+C(50,32,7,"#fff")+P("M50 28V32H54")+R(41,66,18,28,"#8a5a3b")+R(17,52,15,15,"#bfe6ff")+R(68,52,15,15,"#bfe6ff")),
+mosque:S(R(14,56,58,38,"#f6ead0")+P("M20 56Q14 36 43 20Q72 36 66 56Z","#56b879")+P("M43 20V10")+C(43,8,3,"#ffd75e")+R(77,28,13,66,"#f6ead0")+P("M75 29L83.5 8L92 29Z","#56b879")+P("M34 94V76Q43 62 52 76V94Z","#8a5a3b")),
+market:S(R(12,36,76,58,"#f6e2bd")+P("M6 36L14 10H86L94 36Z","#e9785b")+P("M30 10L26 36M50 10V36M70 10L74 36")+R(12,66,76,8,"#a8713f")+[22,34,46].map(x=>C(x,60,7,"#e5484d")).join("")+[60,72].map(x=>C(x,60,7,"#f7a823")).join("")+R(24,78,22,14,"#c9955c")+R(56,78,22,14,"#c9955c"))
+};
+const rounds=[
+["عالم الحيوانات",[["lion","الأسد","أنا حيوان قوي","حول رأسي شعر كثيف","أزأر وأنا ملك الغابة"],["elephant","الفيل","أنا حيوان كبير جدًا","أذناي كبيرتان","لي خرطوم طويل"],["fish","السمكة","أنا أعيش في الماء","لي زعانف وذيل","أسبح في البحر"]]],
+["ماذا أكون؟",[["brush","فرشاة الأسنان","تستعملني كل يوم","لي شعيرات صغيرة","أنظّف أسنانك"],["spoon","الملعقة","تجدني في المطبخ","تمسكني بيدك وقت الطعام","تشرب بي الحساء"],["key","المفتاح","أنا صغير وصلب","تحملني عند باب البيت","أفتح القفل"]]],
+["أصحاب المهن",[["doctor","الطبيب","أساعد الناس","أستعمل السماعة","أعالج المرضى"],["teacher","المعلم","أعمل مع الطلاب","أشرح على السبورة","أعلّمك القراءة والكتابة"],["fire","رجل الإطفاء","ألبس خوذة","أركب سيارة حمراء","أطفئ الحريق"]]],
+["أين أنا؟",[["school","المدرسة","أنت تأتي إليّ صباحًا","فيّ فصول وطلاب","تتعلّم فيّ مع معلمك"],["mosque","المسجد","أنا مكان هادئ ونظيف","لي مئذنة عالية","يصلّي الناس فيّ"],["market","السوق","أنا مكان فيه ناس كثيرون","فيّ خضار وفاكهة","تشتري منّي ما تحتاج"]]]];
+const all=rounds.flatMap(([name,l],r)=>l.map((q,i)=>({name,r,id:q[0],label:q[1],hints:q.slice(2),other:l[(i+1+Math.floor(Math.random()*2))%3]})));
+const app=document.getElementById("app");let n=0,h=1,done=false,pair=[];
+const voice=()=>window.speechSynthesis&&speechSynthesis.getVoices().find(v=>v.lang.startsWith("ar"));
+const hush=()=>window.speechSynthesis&&speechSynthesis.cancel();
+function btn(t,f,id){const b=document.createElement("button");b.textContent=t;b.onclick=f;if(id)b.id=id;return b}
+function home(){hush();app.innerHTML=`<h1>من أنا؟</h1><h2>تحدّي المستكشف الصغير</h2><div class="choices">${art.lion}${art.school}</div>`;app.append(btn("ابدأ اللعب",()=>{n=0;load()},"start"))}
+function load(){hush();h=1;done=false;const q=all[n];pair=[[q.id,q.label],[q.other[0],q.other[1]]];if(Math.random()<.5)pair.reverse();draw()}
+function stars(k){return `<div class="stars" role="img" aria-label="أنهيت ${k} من 12"><b>${"★".repeat(k)}</b>${"★".repeat(12-k)}</div>`}
+function draw(){const q=all[n];
+app.innerHTML=`${stars(n)}<h2>الجولة ${q.r+1} من 4: ${q.name}</h2><div>اللغز ${n%3+1} من 3</div><div class="hints" id="hints"></div><div id="tools"></div><div class="choices"></div><p id="msg" role="status"></p><div id="nav"></div>`;
+const tools=app.querySelector("#tools");tools.append(btn("تلميح آخر",more,"more"));
+if(voice())tools.append(btn("🔊 اسمع",()=>{hush();const u=new SpeechSynthesisUtterance(q.hints[h-1]);u.voice=voice();u.lang=u.voice.lang;u.rate=.8;speechSynthesis.speak(u)}));
+pair.forEach(([id,label],i)=>{const b=btn("",()=>pick(b,id,label),"c"+i);b.className="card";b.dataset.id=id;b.setAttribute("aria-label","الصورة "+(i+1));b.innerHTML=art[id]+"<span></span>";app.querySelector(".choices").append(b)});
+hints();app.querySelector("#nav").append(btn("الرئيسية",home,"home"))}
+function hints(){app.querySelector("#hints").innerHTML=all[n].hints.slice(0,h).map(t=>`<p>${t}</p>`).join("");app.querySelector("#more").hidden=h==3||done}
+function more(){if(h<3){h++;hints()}}
+function pick(b,id,label){if(done)return;const msg=app.querySelector("#msg"),q=all[n];
+if(id!==q.id){msg.textContent="محاولة جيدة! اقرأ التلميح وجرّب مرة أخرى 💪";b.classList.remove("no");void b.offsetWidth;b.classList.add("no");more();return}
+done=true;hints();b.classList.add("ok");b.lastChild.textContent=label;b.setAttribute("aria-label",label);app.querySelectorAll(".card").forEach(c=>{if(c!==b){c.disabled=true;c.style.opacity=.35}});
+msg.textContent=["رائع! إجابة صحيحة 🌟","ممتاز يا بطل! 👏","أحسنت! 🎉"][n%3];app.querySelector(".stars").outerHTML=stars(n+1);party();
+const nx=btn(n==11?"شاهد النتيجة":"اللغز التالي",()=>{n++;n<12?load():end()},"next");app.querySelector("#nav").prepend(nx);nx.scrollIntoView({block:"nearest"})}
+function party(){for(let i=0;i<18;i++){const s=document.createElement("i");s.className="c";s.textContent=["⭐","🎈","✨"][i%3];s.style.left=Math.random()*95+"vw";s.style.animationDelay=Math.random()*.5+"s";document.body.append(s);setTimeout(()=>s.remove(),2900)}}
+function end(){hush();app.innerHTML=`${stars(12)}<h1>أحسنت يا مستكشف!</h1><h2>حللت كل الألغاز 🏆</h2><div class="choices">${art.lion}${art.fish}</div>`;app.append(btn("العب من جديد",()=>{n=0;load()},"again"),btn("الرئيسية",home,"home"));party()}
+home();
+</script></body></html>
